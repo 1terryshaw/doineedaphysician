@@ -26,7 +26,7 @@ export default function ListingCard({ listing }: { listing: Listing }) {
     : null;
 
   return (
-    <Link
+    <Link prefetch={false}
       href={`/directory/${listing.slug}`}
       className="block border rounded-xl p-6 hover:translate-y-[-4px] hover:shadow-lg transition-all duration-200 bg-white overflow-hidden relative"
     >

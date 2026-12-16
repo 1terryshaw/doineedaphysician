@@ -294,7 +294,7 @@ export default async function ListingPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
       <div className="max-w-6xl mx-auto px-4 py-12">
-        <Link
+        <Link prefetch={false}
           href="/directory"
           className="text-sm text-gray-500 hover:text-gray-700 mb-6 inline-block"
         >
@@ -501,7 +501,7 @@ export default async function ListingPage({ params }: Props) {
             <>{listing.claimed && (
               <ListingClaimCTA listingSlug={listing.slug} listingClaimed={listing.claimed} />
             )}
-            {HAS_LIST_YOUR_BUSINESS && <p className="mt-4 text-sm text-gray-500">Run a different physician{listing.city ? ` in ${listing.city}` : ""}? <Link href="/list-your-business" className="underline" style={{ color: verticalConfig.primaryColor }}>Add your business &rarr;</Link></p>}</>
+            {HAS_LIST_YOUR_BUSINESS && <p className="mt-4 text-sm text-gray-500">Run a different physician{listing.city ? ` in ${listing.city}` : ""}? <Link prefetch={false} href="/list-your-business" className="underline" style={{ color: verticalConfig.primaryColor }}>Add your business &rarr;</Link></p>}</>
           </div>
 
           {/* Sidebar */}

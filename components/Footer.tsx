@@ -18,38 +18,38 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/directory" className="hover:text-white">
+                <Link prefetch={false} href="/directory" className="hover:text-white">
                   Directory
                 </Link>
               </li>
-              {HAS_LIST_YOUR_BUSINESS && <li><Link href="/list-your-business" className="hover:text-white">Add my physician</Link></li>}
+              {HAS_LIST_YOUR_BUSINESS && <li><Link prefetch={false} href="/list-your-business" className="hover:text-white">Add my physician</Link></li>}
               <li>
-                <Link href="/pricing" className="hover:text-white">
+                <Link prefetch={false} href="/pricing" className="hover:text-white">
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/learn" className="hover:text-white">
+                <Link prefetch={false} href="/learn" className="hover:text-white">
                   Physician Specialties
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-white">
+                <Link prefetch={false} href="/privacy" className="hover:text-white">
                   Privacy
                 </Link>
               </li>
               <li>
-                <Link href="/data-attribution" className="hover:text-white">
+                <Link prefetch={false} href="/data-attribution" className="hover:text-white">
                   Data Attribution
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-white">
+                <Link prefetch={false} href="/terms" className="hover:text-white">
                   Terms
                 </Link>
               </li>
               <li>
-                <Link href="/disclaimer" className="hover:text-white">
+                <Link prefetch={false} href="/disclaimer" className="hover:text-white">
                   Disclaimer
                 </Link>
               </li>

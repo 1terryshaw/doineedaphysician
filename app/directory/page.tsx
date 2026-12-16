@@ -140,7 +140,7 @@ export default async function DirectoryPage({
 
       <div className="flex flex-wrap gap-2 mb-6">
         {q && (
-          <Link
+          <Link prefetch={false}
             href={`/directory?${new URLSearchParams({
               ...(listingType ? { listing_type: listingType } : {}),
               ...(region ? { region } : {}),
@@ -152,7 +152,7 @@ export default async function DirectoryPage({
           </Link>
         )}
         {typeName && (
-          <Link
+          <Link prefetch={false}
             href={`/directory?${new URLSearchParams({
               ...(q ? { q } : {}),
               ...(region ? { region } : {}),
@@ -164,7 +164,7 @@ export default async function DirectoryPage({
           </Link>
         )}
         {regionName && (
-          <Link
+          <Link prefetch={false}
             href={`/directory?${new URLSearchParams({
               ...(q ? { q } : {}),
               ...(listingType ? { listing_type: listingType } : {}),
@@ -175,7 +175,7 @@ export default async function DirectoryPage({
           </Link>
         )}
         {cityName && (
-          <Link
+          <Link prefetch={false}
             href={`/directory?${new URLSearchParams({
               ...(q ? { q } : {}),
               ...(listingType ? { listing_type: listingType } : {}),
@@ -186,7 +186,7 @@ export default async function DirectoryPage({
             City: {cityName} <span aria-label="clear">&times;</span>
           </Link>
         )}
-        <Link
+        <Link prefetch={false}
           href="/directory"
           className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-gray-200"
         >

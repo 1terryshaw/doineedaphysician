@@ -40,9 +40,9 @@ export default async function SpecialtyPage({ params }: { params: { slug: string
     <div className="max-w-6xl mx-auto px-4 py-12">
       {/* Header */}
       <nav className="text-sm text-gray-500 mb-4">
-        <Link href="/" className="hover:underline">Home</Link>
+        <Link prefetch={false} href="/" className="hover:underline">Home</Link>
         <span className="mx-1.5">/</span>
-        <Link href="/directory" className="hover:underline">Directory</Link>
+        <Link prefetch={false} href="/directory" className="hover:underline">Directory</Link>
         <span className="mx-1.5">/</span>
         <span className="text-gray-700">{tile.label}</span>
       </nav>
@@ -56,7 +56,7 @@ export default async function SpecialtyPage({ params }: { params: { slug: string
         Browsing {tile.label} —{" "}
         <span className="font-medium text-gray-700">{fmt(total)}</span>{" "}
         {total === 1 ? "physician" : "physicians"} indexed.{" "}
-        <Link
+        <Link prefetch={false}
           href={`/directory?listing_type=${tile.slug}`}
           className="text-[#3B82F6] hover:underline font-medium"
         >
@@ -74,7 +74,7 @@ export default async function SpecialtyPage({ params }: { params: { slug: string
             Our {tile.label.toLowerCase()} index is still being built. You can browse
             the full physician directory in the meantime.
           </p>
-          <Link
+          <Link prefetch={false}
             href={`/directory?listing_type=${tile.slug}`}
             className="inline-block px-6 py-3 rounded-lg font-semibold text-white"
             style={{ backgroundColor: verticalConfig.ctaColor }}

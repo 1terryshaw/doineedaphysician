@@ -74,7 +74,7 @@ export default function Header() {
   }, []);
 
   const renderItem = (item: HeaderNavigationItem, mobile = false) => (
-    <Link
+    <Link prefetch={false}
       key={item.href}
       href={item.href}
       {...(/^https?:\/\//.test(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -137,7 +137,7 @@ export default function Header() {
     <header className="border-b bg-white relative z-50">
       <div className="max-w-7xl min-[1320px]:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link href="/" className={`${HEADER_FOCUS_RING} min-w-0 truncate max-md:py-2 text-xl font-bold min-[1320px]:shrink-0 min-[1320px]:mr-4`} style={{ color: verticalConfig.primaryColor }}>
+          <Link prefetch={false} href="/" className={`${HEADER_FOCUS_RING} min-w-0 truncate max-md:py-2 text-xl font-bold min-[1320px]:shrink-0 min-[1320px]:mr-4`} style={{ color: verticalConfig.primaryColor }}>
             {WORDMARK}
           </Link>
           <nav aria-label="Primary navigation" className="hidden min-[1320px]:flex items-center gap-6">
@@ -146,7 +146,7 @@ export default function Header() {
           </nav>
           <div className="min-[1320px]:hidden flex items-center gap-1 sm:gap-2 shrink-0">
             {primaryItem && (
-              <Link
+              <Link prefetch={false}
                 href={primaryItem.href}
                 className={`${HEADER_FOCUS_RING} no-underline whitespace-nowrap px-2.5 sm:px-3 py-1.5 max-md:inline-flex max-md:items-center max-md:min-h-11 rounded-lg text-white font-semibold text-xs sm:text-sm hover:opacity-90 transition-opacity`}
                 style={{ backgroundColor: CLAIM_CTA_BG }}

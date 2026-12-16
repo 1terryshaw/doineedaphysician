@@ -94,14 +94,14 @@ export default async function HomePage() {
             Search a public directory of licensed physicians by specialty and location
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
+            <Link prefetch={false}
               href="/directory"
               className="px-8 py-3 rounded-lg font-semibold text-white transition-colors text-center"
               style={{ backgroundColor: verticalConfig.ctaColor }}
             >
               Find a Physician &rarr;
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/directory"
               className="px-8 py-3 border-2 border-white rounded-lg font-semibold text-white hover:bg-white/10 transition-colors text-center"
             >
@@ -141,7 +141,7 @@ export default async function HomePage() {
             {verticalConfig.categoryLabels.map((cat) => {
               const n = counts[cat.slug] ?? 0;
               return (
-                <Link
+                <Link prefetch={false}
                   key={cat.slug}
                   href={`/specialty/${cat.slug}`}
                   className="block p-5 bg-white border rounded-xl text-center card-lift"
