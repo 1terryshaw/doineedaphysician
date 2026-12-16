@@ -48,7 +48,7 @@ export default async function ClaimHeldPage({ params }: Props) {
         </a>{" "}
         and we&rsquo;ll get it sorted.
       </p>
-      <Link href="/" className="text-blue-600 hover:underline">
+      <Link prefetch={false} href="/" className="text-blue-600 hover:underline">
         Back to home
       </Link>
     </div>

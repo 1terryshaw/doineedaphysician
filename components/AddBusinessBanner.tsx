@@ -12,7 +12,7 @@ export default function AddBusinessBanner() {
     <div className="-mx-4 mb-6 bg-gray-50 border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
         <p className="text-sm text-gray-800">Don&rsquo;t see your physician?{" "}
-          <Link href="/list-your-business" className="font-semibold underline" style={{ color: verticalConfig.primaryColor }}>Add it &rarr;</Link></p>
+          <Link prefetch={false} href="/list-your-business" className="font-semibold underline" style={{ color: verticalConfig.primaryColor }}>Add it &rarr;</Link></p>
         <button onClick={dismiss} aria-label="Dismiss" className="text-gray-400 hover:text-gray-700 text-lg leading-none px-1">&times;</button>
       </div>
     </div>

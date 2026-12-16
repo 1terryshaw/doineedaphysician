@@ -23,10 +23,10 @@ export default function HealthLeadsPlusCard() {
         — never a per-lead or referral fee. Available for verified listings where local rules allow it.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={href("trial")} data-testid="lp-card-trial" className="px-4 py-2 rounded-lg font-semibold text-white" style={{ backgroundColor: primary }}>
+        <Link prefetch={false} href={href("trial")} data-testid="lp-card-trial" className="px-4 py-2 rounded-lg font-semibold text-white" style={{ backgroundColor: primary }}>
           Start free 30-day trial
         </Link>
-        <Link href={href("direct")} data-testid="lp-card-direct" className="px-4 py-2 rounded-lg font-semibold border-2 bg-white" style={{ borderColor: primary, color: primary }}>
+        <Link prefetch={false} href={href("direct")} data-testid="lp-card-direct" className="px-4 py-2 rounded-lg font-semibold border-2 bg-white" style={{ borderColor: primary, color: primary }}>
           Pay now — $19/mo
         </Link>
       </div>

@@ -19,7 +19,7 @@ export default function ListYourBusinessPage() {
         </header>
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8"><AddBusinessForm /></div>
         <p className="text-center text-sm text-gray-600 mt-6">Already listed?{" "}
-          <Link href="/pricing" className="font-medium underline" style={{ color: verticalConfig.primaryColor }}>Claim your existing listing &rarr;</Link></p>
+          <Link prefetch={false} href="/pricing" className="font-medium underline" style={{ color: verticalConfig.primaryColor }}>Claim your existing listing &rarr;</Link></p>
       </div></div>
     </section>
   );

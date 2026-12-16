@@ -83,7 +83,7 @@ export default function LearnPage() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">
           Ready to find a physician near you?
         </h2>
-        <Link
+        <Link prefetch={false}
           href="/directory"
           className="inline-block px-8 py-3 rounded-lg font-semibold text-white transition-colors"
           style={{ backgroundColor: verticalConfig.ctaColor }}

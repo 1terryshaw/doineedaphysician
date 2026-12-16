@@ -54,7 +54,7 @@ export default async function ClaimErrorPage({ searchParams }: Props) {
       )}
 
       <div className="mt-8 text-center">
-        <Link href="/directory" className="text-blue-600 hover:underline">
+        <Link prefetch={false} href="/directory" className="text-blue-600 hover:underline">
           Back to directory
         </Link>
       </div>

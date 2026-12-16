@@ -74,7 +74,7 @@ export default function ClaimOrAddHub() {
             </div>
             <button type="submit" className="min-h-11 w-full rounded-lg px-5 py-2.5 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2" style={{ backgroundColor: verticalConfig.primaryColor }}>Search listings</button>
           </form>
-          <Link href="/directory" onClick={() => selectRoute("existing_listing_route_selected")} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Browse the full directory <span aria-hidden="true" className="ml-1">→</span></Link>
+          <Link prefetch={false} href="/directory" onClick={() => selectRoute("existing_listing_route_selected")} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Browse the full directory <span aria-hidden="true" className="ml-1">→</span></Link>
           <details className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4" onToggle={(event) => { if ((event.currentTarget as HTMLDetailsElement).open) emitEvent({ surface: "directory", event_type: "started", payload: { feature: "claim_add_hub", action: "gbp_helper_opened" } }); }}>
             <summary className="cursor-pointer font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">Need help finding your business?</summary>
             <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
@@ -94,7 +94,7 @@ export default function ClaimOrAddHub() {
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Route 2</p>
           <h2 id="missing-business-heading" className="mt-2 text-2xl font-bold text-slate-900">Business not listed?</h2>
           <p className="mt-3 leading-7 text-slate-600">Add your business to the directory. You can also include its Google Maps link to make the listing easier to verify and complete.</p>
-          <Link href="/list-your-business" onClick={() => { selectRoute("missing_business_route_selected"); emitEvent({ surface: "directory", event_type: "listing_clicked", payload: { feature: "claim_add_hub", action: "add_business_cta_clicked" } }); }} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 py-3 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2" style={{ backgroundColor: verticalConfig.primaryColor }}>Add Your Business</Link>
+          <Link prefetch={false} href="/list-your-business" onClick={() => { selectRoute("missing_business_route_selected"); emitEvent({ surface: "directory", event_type: "listing_clicked", payload: { feature: "claim_add_hub", action: "add_business_cta_clicked" } }); }} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 py-3 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2" style={{ backgroundColor: verticalConfig.primaryColor }}>Add Your Business</Link>
           <p className="mt-3 text-sm text-slate-500">The add-business form includes an optional Google Maps or Business Profile link.</p>
         </section>
         )}
