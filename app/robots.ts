@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   const baseUrl = `https://${verticalConfig.domain}`;
   return {
     rules: [
-      { userAgent: "*", allow: "/" },
+      { userAgent: "*", allow: "/", disallow: "/claim" },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };
