@@ -15,7 +15,7 @@ interface ShareButtonsProps {
 export default function ShareButtons({ url, title, description, variant = 'full' }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   const pathname = usePathname() ?? '/';
-  // F4 — bind the share target to the page canonical URL. The old
+  // F4 - bind the share target to the page canonical URL. The old
   // `window.location.href` fallback is '' during SSR, so every share link shipped
   // an empty url=/u= on first paint.
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || `https://${verticalConfig.domain}`;
@@ -92,6 +92,7 @@ export default function ShareButtons({ url, title, description, variant = 'full'
   return (
     <div className={`flex items-center gap-2 ${compact ? 'flex-nowrap shrink-0' : 'flex-wrap'}`}>
       {buttons.map((btn) => {
+        if ((pathname === '/pricing' || pathname === '/pricing/') && btn.href?.startsWith('mailto:')) return null;
         if (btn.onClick) {
           return (
             <button

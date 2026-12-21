@@ -95,7 +95,7 @@ export default async function OwnerDashboardPage({ params, searchParams }: Props
     },
   );
 
-  // TDL #1391: Leads Plus (health) — purchase state from leads_plus_enabled (empire-billing writes only that flag here),
+  // TDL #1391: Leads Plus (health) - purchase state from leads_plus_enabled (empire-billing writes only that flag here),
   // availability from the rules table (public.health_lp_listing_eligible).
   const lpRule = verticalAllowsLeadForms() ? await healthLpRule(listing.slug) : { eligible: false, reason: "not_offered" };
   const lpActive = (listing as Record<string, unknown>).leads_plus_enabled === true && lpRule.eligible === true;
@@ -106,6 +106,17 @@ export default async function OwnerDashboardPage({ params, searchParams }: Props
     <div className="max-w-4xl mx-auto px-4 py-12">
       {launch && <UpgradeIntentLauncher country={listing.country} listingSlug={listing.slug} mode={launch.mode} skip={false} />}
       <HealthLeadsPlusPanel slug={listing.slug} state={lpState} reason={lpState === "unavailable" ? ineligibleText(lpRule.reason) : undefined} />
+      <section className="border rounded-lg p-6 mb-6 bg-white">
+        <h2 className="text-lg font-semibold">New owner dashboard</h2>
+        <p className="text-sm text-gray-600 mt-1">
+          Manage your listing, plan and tools in the new central dashboard. This dashboard stays here as a backup.
+        </p>
+        <form action="/api/owner-central-redirect" method="POST" className="mt-3">
+          <button type="submit" className="inline-block rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white">
+            Open the new dashboard
+          </button>
+        </form>
+      </section>
       <OwnerDashboard
         listing={listing}
         hostOffer={{ leadsPlus: lpState === "available", website: TIER_ORDER.some((id) => id.startsWith("website")), leadsPlusHref: "#leads-plus" }}
