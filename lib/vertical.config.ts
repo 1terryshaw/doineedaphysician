@@ -4,7 +4,7 @@ const verticalConfig = {
   name: "DoINeedAPhysician.com",
   shortName: "DoINeedAPhysician",
   tagline: "Find a physician near you",
-  description: "A public directory of licensed physicians compiled from state medical board records and NPPES. Search by specialty and location. Not a medical referral service — see our disclaimer.",
+  description: "A public directory of licensed physicians compiled from state medical board records and NPPES. Search by specialty and location. Not a medical referral service - see our disclaimer.",
   entity: "Physician",
   entityPlural: "Physicians",
   slug: "doineedaphysician",
@@ -37,7 +37,7 @@ const verticalConfig = {
 
   // === TRIAGE ===
   // Disabled for the physician vertical: a symptom/diagnosis quiz would constitute
-  // medical advice (see app/disclaimer/page.tsx — "Not Medical Advice"). Directory only.
+  // medical advice (see app/disclaimer/page.tsx - "Not Medical Advice"). Directory only.
   triageEnabled: false,
   triageType: "quiz",
   triageQuestions: [],
@@ -61,12 +61,12 @@ const verticalConfig = {
   // group (see therapist-reclassify/.../07-tile-prefix-map.md and the
   // physician_specialty_* RPCs). Order is the approved Section-A order; cardiology
   // breaks out of internal medicine (Option A). Psychiatry (2084P*, excluded from
-  // the move) and Dermatology (own directory — Section B) are intentionally NOT
+  // the move) and Dermatology (own directory - Section B) are intentionally NOT
   // tiles here. Homepage links these to /specialty/<slug>, not /directory.
   // Slugs use practitioner form (Part 1.5) to match tile labels + search intent
   // ("cardiologist near me" >> "cardiology near me"). family-medicine and
-  // internal-medicine keep specialty form (Option B — natural search terms).
-  showSpecialtyFilter: false, // TDL #980 — listing_type data gap; dropdown hidden until enrichment
+  // internal-medicine keep specialty form (Option B - natural search terms).
+  showSpecialtyFilter: false, // TDL #980 - listing_type data gap; dropdown hidden until enrichment
   categoryLabels: [
     { slug: "family-medicine", label: "Family Medicine", emoji: "🩺", description: "Primary care for patients of all ages" },
     { slug: "internal-medicine", label: "Internal Medicine", emoji: "🫀", description: "Adult primary and complex chronic care" },
@@ -89,16 +89,16 @@ const verticalConfig = {
   ],
 
   // === NATIONAL REGIONS ===
-  // REGION HUBS — empty-city-hubs-fan-v1 (F2, 2026-09-07). See K200.
+  // REGION HUBS - empty-city-hubs-fan-v1 (F2, 2026-09-07). See K200.
   //
   // The 60 Canadian CITY hubs the donor template shipped (toronto, montreal,
-  // vancouver, …) were REMOVED. physician_listings is 115,456 rows, 100% US — ZERO CA — so every one of
+  // vancouver, …) were REMOVED. physician_listings is 115,456 rows, 100% US - ZERO CA - so every one of
   // them rendered an indexable empty 200 and was advertised in the sitemap. No backfill
   // would have filled them: this is a market mismatch, not a grain one, and the fix is
   // curation.
   //
   // The 13 Canadian PROVINCE hubs (ab, bc, on, …) are DELIBERATELY KEPT. Terry's ruling
-  // 2026-09-07: gate state/province hubs, never remove them — they 404 while empty and
+  // 2026-09-07: gate state/province hubs, never remove them - they 404 while empty and
   // self-revive the day CA rows land. Only city hubs are curated away.
   regions: [
     // Ontario
@@ -194,7 +194,7 @@ const verticalConfig = {
   // === CROSS-REFERRAL (v7) ===
   cluster: "B",
   crossReferrals: [
-    { name: 'Not Sure Which Pro?', url: 'https://doineedapro.com', description: 'Free AI triage — tell us your problem, we\'ll tell you which type of pro to call' },
+    { name: 'Not Sure Which Pro?', url: 'https://doineedapro.com', description: 'Free AI triage - tell us your problem, we\'ll tell you which type of pro to call' },
     { name: "Find a Therapist", url: "https://doineedatherapist.org", pathPattern: "/{city}" },
     { name: "Find a Physiotherapist", url: "https://doineedaphysiotherapist.com", pathPattern: "/{city}" },
     { name: "Find a Naturopath", url: "https://doineedanaturopath.com", pathPattern: "/{city}" },
@@ -219,7 +219,7 @@ const verticalConfig = {
       answer: "Records may be incomplete or outdated. License status, location, and contact details can change after our last data refresh. Always confirm current details with the physician's office and the state medical board before relying on them."
     },
     {
-      question: "I'm a physician — how do I claim, correct, or remove my listing?",
+      question: "I'm a physician - how do I claim, correct, or remove my listing?",
       answer: "Click 'Claim Your Listing' on your listing page and verify ownership with your professional email, or contact us via the contact page. Claiming and corrections are free, and we respond to verified removal requests within 7 business days."
     },
     {

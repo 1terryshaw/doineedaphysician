@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     title: verticalConfig.name,
     description: verticalConfig.description,
     url: SITE_URL,
-    images: [{ url: "https://doineedaphysician.com/og-share.png", width: 1200, height: 630, alt: "DoINeedAPhysician.com — Physician directory" }],
+    images: [{ url: "https://doineedaphysician.com/og-share.png", width: 1200, height: 630, alt: "DoINeedAPhysician.com - Physician directory" }],
   },
   twitter: {
     card: "summary_large_image",

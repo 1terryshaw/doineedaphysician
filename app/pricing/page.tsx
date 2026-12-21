@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 import verticalConfig from "@/lib/vertical.config";
-import PricingTable from "@/components/PricingTable";
-import HealthLeadsPlusCard from "@/components/HealthLeadsPlusCard";
+import PricingTable from "./PricingTable";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -15,15 +14,14 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-16">
+    <div className="max-w-[1600px] mx-auto px-4 py-16">
       <div className="text-center mb-12">
         <h1 className="text-3xl font-bold mb-4">Pricing Plans</h1>
         <p className="text-gray-600 max-w-2xl mx-auto">
-          Choose the plan that best fits your business. Upgrade or downgrade at any time.
+          Start free. Claim your listing, then upgrade from your dashboard when you are ready.
         </p>
       </div>
       <PricingTable />
-      <HealthLeadsPlusCard />
     </div>
   );
 }
