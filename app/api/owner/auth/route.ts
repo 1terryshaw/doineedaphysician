@@ -3,6 +3,7 @@ import { supabaseAdmin, LISTINGS_TABLE } from "@/lib/supabase";
 import { setAuthCookie, isOwnerTokenExpired } from "@/lib/auth";
 import { logOwnerAuthEvent, recordSessionStart } from "@/lib/owner-events";
 import { isOwnerSessionRevoked } from "@/lib/owner-session-guard";
+import { centralHandoffPath, ownerSurfaceMode } from "@/lib/owner-surface";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -56,7 +57,14 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const response = NextResponse.redirect(`${siteUrl}/owner/${slug}`);
+  // One Owner Dashboard: with owner_surface_mode central_only a sign-in hands
+  // straight off to the central dashboard.
+  const centralOnly = (await ownerSurfaceMode()) === "central_only";
+  const response = NextResponse.redirect(
+    centralOnly
+      ? `${siteUrl}${centralHandoffPath("dashboard", null)}`
+      : `${siteUrl}/owner/${slug}`,
+  );
   setAuthCookie(response, token, slug);
   return response;
 }
