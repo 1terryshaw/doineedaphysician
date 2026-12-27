@@ -14,7 +14,9 @@ import {
   getRegionByProvinceCode,
   countryOfProvinceCode,
 } from "@/lib/constants";
+import { CANADIAN_PROVINCES, US_STATES } from "@/lib/provinces";
 import ListingCard from "@/components/ListingCard";
+import SimulatorCard from "@/components/sim107/SimulatorCard";
 import AddBusinessBanner from "@/components/AddBusinessBanner";
 import SearchBar from "@/components/SearchBar";
 import Pagination from "@/components/Pagination";
@@ -194,6 +196,11 @@ export default async function DirectoryPage({
         </Link>
       </div>
 
+      {[...CANADIAN_PROVINCES, ...US_STATES].some((p) => p.code === region.toUpperCase()) && (
+        <div className="mb-8">
+          <SimulatorCard placement="category" returnPath={`/directory?region=${encodeURIComponent(region.toUpperCase())}`} />
+        </div>
+      )}
       {listings.length === 0 ? (
         <p className="text-gray-500 text-center py-12">
           No physicians found matching your criteria. Try broadening your search.

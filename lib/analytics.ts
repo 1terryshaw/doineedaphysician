@@ -34,10 +34,11 @@ const AI_BOT_UA =
   /ChatGPT-User|GPTBot|OAI-SearchBot|ClaudeBot|anthropic-ai|claude-web|PerplexityBot|Perplexity-User|Google-Extended|GoogleOther|CCBot|Bytespider|Amazonbot|Applebot-Extended|Meta-ExternalAgent|FacebookBot|cohere-ai|Diffbot|omgili|ImagesiftBot|YouBot|DuckAssistBot|PetalBot|Timpibot|bot|crawler|spider/i;
 const SELF_TEST_UA = /curl|wget|python-requests|node-fetch|insomnia|postman|smoke/i;
 
-export type Surface = "chat" | "quiz" | "calculator" | "directory";
+export type Surface = "chat" | "quiz" | "calculator" | "directory" | "claim";
 export type EventType =
   | "started" | "question_asked" | "answered" | "completed"
-  | "listing_clicked" | "listing_selected" | "abandoned" | "error";
+  | "listing_clicked" | "listing_selected" | "abandoned" | "error"
+  | "claim_cta_click";
 export type ClientClass = "human_browser" | "ai_crawler" | "own_test" | "unknown";
 
 export function classifyClient(ua: string | null | undefined): ClientClass {
@@ -71,10 +72,16 @@ export interface EventInput {
   payload?: Record<string, unknown>;
 }
 
+export interface TrustedEventContext {
+  /** Keep only client_class: raw user agent, referrer and derived IP hash are omitted. */
+  minimizeRequestMetadata?: boolean;
+}
+
 /** Emit one event. FAIL-OPEN — never throws, never blocks. Call AFTER the response is produced. */
 export async function logEvent(
   input: EventInput,
-  req?: { headers: Headers }
+  req?: { headers: Headers },
+  trustedContext?: TrustedEventContext
 ): Promise<void> {
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -122,9 +129,9 @@ export async function logEvent(
         turn_index: input.turn_index ?? null,
         payload: input.payload ?? {},
 
-        user_agent: ua,
-        referrer,
-        ip_hash: hashIp(ip),
+        user_agent: trustedContext?.minimizeRequestMetadata ? null : ua,
+        referrer: trustedContext?.minimizeRequestMetadata ? null : referrer,
+        ip_hash: trustedContext?.minimizeRequestMetadata ? null : hashIp(ip),
       },
     });
 

@@ -9,6 +9,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { logEvent, type Surface, type EventType } from "@/lib/analytics";
+import { handleSimEvent } from "@/lib/sim107-event";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -22,6 +23,12 @@ const EVENT_TYPES: EventType[] = [
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+
+    if (body?.surface === "sim107") {
+      const result = await handleSimEvent(body, req);
+      if (result === "invalid") return NextResponse.json({ ok: false, error: "invalid event" }, { status: 400 });
+      return NextResponse.json({ ok: true, recorded: result === "accepted" });
+    }
 
     const surface = body?.surface as Surface;
     const event_type = body?.event_type as EventType;

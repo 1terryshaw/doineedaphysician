@@ -3,6 +3,8 @@ import "./globals.css";
 import verticalConfig from "@/lib/vertical.config";
 import { SITE_URL, organizationSchema } from "@/lib/seo";
 import Header from "@/components/Header";
+import SimulatorMeasure from "@/components/sim107/SimulatorMeasure";
+import { simMeasureOn } from "@/lib/sim107";
 import Footer from "@/components/Footer";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
@@ -44,6 +46,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col font-sans">
         <UpgradeIntentCapture />
         <AnalyticsTracker />
+        {simMeasureOn() && <SimulatorMeasure />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema()) }}
