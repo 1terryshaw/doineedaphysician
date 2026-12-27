@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import verticalConfig from "@/lib/vertical.config";
+import SimulatorCard from "@/components/sim107/SimulatorCard";
 import PersonalityBadge from "@/components/pizzazz/PersonalityBadge";
 import FadeIn from "@/components/pizzazz/FadeIn";
 import { BrowseByArea } from "@/components/browse-by-area";
@@ -125,6 +126,11 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Business simulator pilot: owner challenge directly below the consumer search section. */}
+      <div className="px-4 py-10">
+        <SimulatorCard />
+      </div>
 
       {/* Section A — Browse by specialty (internal /specialty/<slug> tiles).
           Counts render dynamically from physician_specialty_counts(); tiles always

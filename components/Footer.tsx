@@ -1,4 +1,6 @@
 import Link from "next/link";
+import SimulatorFooterLink from "@/components/sim107/SimulatorFooterLink";
+import { SIM107, simHref } from "@/lib/sim107";
 import verticalConfig from "@/lib/vertical.config";
 import { HAS_LIST_YOUR_BUSINESS } from "@/lib/add-business";
 
@@ -11,6 +13,7 @@ export default function Footer() {
           <div className="min-w-0">
             <h3 className="text-white font-bold text-lg mb-4 break-words">{verticalConfig.name}</h3>
             <p className="text-sm leading-relaxed">{verticalConfig.description}</p>
+            <SimulatorFooterLink href={simHref("footer")} label={SIM107.anchor} />
           </div>
 
           {/* Links */}
