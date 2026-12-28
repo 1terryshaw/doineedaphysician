@@ -20,6 +20,7 @@
 // FAIL-OPEN, per the Wave 3 design rules: analytics must never break or block the page.
 
 import { useEffect } from "react";
+import { isDeclaredBot } from "@/lib/declared-bots";
 
 const SID_KEY = "empire_sid";
 const STARTED_KEY = "empire_dir_started";
@@ -47,6 +48,8 @@ export function emitEvent(body: Record<string, unknown>) {
 
 function emit(body: Record<string, unknown>) {
   try {
+    // Declared crawlers run this script; each beacon would be a billed call. Page access is unaffected.
+    if (typeof navigator !== "undefined" && isDeclaredBot(navigator.userAgent)) return;
     const sid = sessionId();
     if (!sid) return;
     const payload = JSON.stringify({ session_id: sid, ...body });

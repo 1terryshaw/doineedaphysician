@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logEvent, type Surface, type EventType } from "@/lib/analytics";
 import { handleSimEvent } from "@/lib/sim107-event";
+import { isDeclaredBot } from "@/lib/declared-bots";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -21,6 +22,9 @@ const EVENT_TYPES: EventType[] = [
 ];
 
 export async function POST(req: NextRequest) {
+  // Declared bots run our scripts too. Answer before parsing the body or touching the database.
+  if (isDeclaredBot(req.headers.get("user-agent"))) return new NextResponse(null, { status: 204 });
+
   try {
     const body = await req.json();
 
