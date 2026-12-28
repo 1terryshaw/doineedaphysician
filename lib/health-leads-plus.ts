@@ -33,13 +33,18 @@ export function verticalAllowsLeadForms(): boolean {
   return (verticalConfig as { leadsPlusAllowed?: boolean }).leadsPlusAllowed !== false;
 }
 
-/** The listing's eligibility under the rules table. Any error → not eligible (fail closed). */
-export async function healthLpRule(slug: string): Promise<HealthLpRule> {
+/** The listing's eligibility under the rules table. Any error → not eligible (fail closed), unless
+ *  throwOnError: the cached listing page must abort rather than store a failed check. */
+export async function healthLpRule(slug: string, options: { throwOnError?: boolean } = {}): Promise<HealthLpRule> {
   try {
     const { data, error } = await supabaseAdmin.rpc("health_lp_listing_eligible", { p_vertical: REGISTRY_SLUG, p_slug: slug });
-    if (error || !data) return { eligible: false, reason: "eligibility_check_failed" };
+    if (error || !data) {
+      if (options.throwOnError) throw new Error(`Health eligibility read failed: ${error?.message ?? "no rule returned"}`);
+      return { eligible: false, reason: "eligibility_check_failed" };
+    }
     return data as HealthLpRule;
-  } catch {
+  } catch (error) {
+    if (options.throwOnError) throw error;
     return { eligible: false, reason: "eligibility_check_failed" };
   }
 }
