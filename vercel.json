@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "team-a/*": false
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/weekly-lead-digest",
