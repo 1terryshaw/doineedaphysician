@@ -20,7 +20,7 @@ interface PhotoRow {
   storage_path: string;
 }
 
-export async function listPhotosForListing(listingId: string): Promise<{
+export async function listPhotosForListing(listingId: string, options: { throwOnError?: boolean } = {}): Promise<{
   photos: ListingPhoto[];
   logo: ListingPhoto | null;
 }> {
@@ -32,6 +32,7 @@ export async function listPhotosForListing(listingId: string): Promise<{
     .is("deleted_at", null)
     .order("display_order", { ascending: true });
 
+  if (error && options.throwOnError) throw new Error(`Listing photos read failed: ${error.message}`);
   if (error || !data) return { photos: [], logo: null };
 
   const photos: ListingPhoto[] = [];
