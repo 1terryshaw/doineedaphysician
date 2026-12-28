@@ -2,11 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { isDeclaredBot } from "@/lib/declared-bots";
 
 type Placement = "homepage" | "category" | "footer";
 
 function send(action: string, placement: Placement) {
   try {
+    if (isDeclaredBot(navigator.userAgent)) return;
     navigator.sendBeacon(
       "/api/event",
       new Blob([JSON.stringify({ surface: "sim107", action, placement })], { type: "application/json" }),
