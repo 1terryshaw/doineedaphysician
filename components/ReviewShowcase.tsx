@@ -6,8 +6,6 @@ interface ReviewShowcaseProps {
   subscriptionTier: string;
   fallbackRating?: number;
   fallbackCount?: number;
-  /** Cached (ISR) callers: read live and throw on a DB error, so a failed read is never cached. */
-  failOnReadError?: boolean;
 }
 
 export default async function ReviewShowcase({
@@ -15,7 +13,6 @@ export default async function ReviewShowcase({
   subscriptionTier,
   fallbackRating,
   fallbackCount,
-  failOnReadError = false,
 }: ReviewShowcaseProps) {
 
   // Reviews carousel is gated by the reviews_display capability.
@@ -34,18 +31,14 @@ export default async function ReviewShowcase({
   // Tier has reviews_display: fetch cached reviews
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    failOnReadError
-      ? { global: { fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' }) } }
-      : undefined
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
-  const { data: cache, error } = await supabase
+  const { data: cache } = await supabase
     .from('listings_reviews_cache')
     .select('*')
     .eq('google_place_id', googlePlaceId)
-    .maybeSingle();
-  if (error && failOnReadError) throw new Error(`Listing reviews read failed: ${error.message}`);
+    .single();
 
   // Fallback to bare rating if no cache yet, or the cached row has expired.
   // Legacy pre-#594 rows are kept as a forensic record but must not render once expired.
