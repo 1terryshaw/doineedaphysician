@@ -2,11 +2,10 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getListing } from "@/lib/supabase";
-import { tagListingPage, readListingPhotos, readHealthLpRule } from "@/lib/listing-detail-reads";
 import { hasPublicStreet, isAddressPublic } from "@/lib/address-visibility";
 import verticalConfig from "@/lib/vertical.config";
 import HealthLeadForm from "@/components/HealthLeadForm";
-import { leadFormOn, CRISIS_LINE, TEST_FIXTURE_SLUG_PREFIX } from "@/lib/health-leads-plus";
+import { healthLpRule, leadFormOn, CRISIS_LINE, TEST_FIXTURE_SLUG_PREFIX } from "@/lib/health-leads-plus";
 import ListingClaimCTA from "@/components/ListingClaimCTA";
 import ListingOwnerClaimCard from "@/components/ListingOwnerClaimCard";
 import ListingImage from "@/components/ListingImage";
@@ -14,6 +13,7 @@ import { listingPhotoUrl } from "@/lib/listing-photo-url";
 import { normalizeTierForPricing } from "@/lib/pricing-canonical";
 import UpgradeModal from "@/components/UpgradeModal";
 import { can } from "@/lib/tier-capabilities";
+import { listPhotosForListing } from "@/lib/listing-photos";
 import {
   DAY_KEYS,
   DAY_LABELS,
@@ -34,20 +34,8 @@ import { HAS_LIST_YOUR_BUSINESS } from "@/lib/add-business";
 const MEDICAL_DISCLAIMER =
   "The information here is for educational purposes only and is not medical advice. Consult a licensed healthcare provider about your specific situation.";
 
-// On-demand public ISR (pattern: doineedatherapist, adapted). force-static keeps the no-store
-// DB transport from turning the route dynamic; the rendered page is the only cache layer. This
-// route must never read cookies, headers or searchParams.
-//
-// ONE HOUR, not the therapist's 7 days: here claim verification, photo changes and Stripe tier
-// writes do not purge this page yet, so the window is what bounds their staleness. Raise it only
-// after those writers call revalidatePath(`/directory/${slug}`). See CLAUDE.md.
-export const dynamic = "force-static";
-export const revalidate = 3600;
-export const dynamicParams = true;
-
-export function generateStaticParams() {
-  return [];
-}
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -55,9 +43,15 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  // TDL #994: getListing throws on a DB failure and that aborts the regeneration, so a failure
-  // is never cached. Only a genuine miss returns null.
-  const listing = await getListing(slug);
+  // TDL #994: getListing throws on a DB failure now; a genuine miss still returns null.
+  // Never let a transient failure claim the listing doesn't exist.
+  let listing: Awaited<ReturnType<typeof getListing>> = null;
+  try {
+    listing = await getListing(slug);
+  } catch (e) {
+    console.error(`listing metadata failed (${slug}):`, (e as Error)?.message);
+    return {};
+  }
   if (!listing) return { title: "Not Found" };
   return {
     title: listing.name,
@@ -71,15 +65,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ListingPage({ params }: Props) {
   const { slug } = await params;
-  await tagListingPage(slug);
-  // TDL #994: a DB failure must NEVER reach notFound(), and under ISR an error render must never
-  // be cached either. Failed reads throw: Next keeps the last good page, or answers an uncached
-  // 500 when there is none. Only a clean query with no row may 404.
-  const listing = await getListing(slug);
+  // TDL #994: a DB failure must NEVER reach notFound(). A 404 tells Google the page is GONE,
+  // stronger and slower to reverse than a noindex. Degrade honestly; only a genuine null
+  // (clean query, no such row) may 404.
+  let listing: Awaited<ReturnType<typeof getListing>>;
+  try {
+    listing = await getListing(slug);
+  } catch (e) {
+    console.error(`listing page failed (${slug}):`, (e as Error)?.message);
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold mb-2">We couldn&apos;t load this listing</h1>
+        <p className="text-gray-600">
+          A temporary problem on our side. This listing has not been removed. Please
+          retry in a moment.
+        </p>
+      </div>
+    );
+  }
   if (!listing) notFound(); // genuine: no such listing
   // TDL #1391: health Leads Plus contact form. The rules-table check runs only for a listing that bought Leads Plus.
   const lpRow = listing as typeof listing & { leads_plus_enabled?: boolean | null; owner_email?: string | null };
-  const lpRule = lpRow.leads_plus_enabled === true ? await readHealthLpRule(listing.slug) : { eligible: false };
+  const lpRule = lpRow.leads_plus_enabled === true ? await healthLpRule(listing.slug) : { eligible: false };
   const lpFormOn = leadFormOn(lpRow, lpRule);
 
   // ADDRESS SHOW/HIDE (Phase 2 fleet fan, 2026-09-04). Street fields read through ONE
@@ -112,7 +119,7 @@ export default async function ListingPage({ params }: Props) {
   // open. Gated on the permission alone because an empty `address` TEXT field must not
   // drop a coordinate the owner consented to publish.
   const geoPublic = isAddressPublic(lstAddr);
-  const { photos, logo } = await readListingPhotos(listing.id);
+  const { photos, logo } = await listPhotosForListing(listing.id);
   const lst = listing as typeof listing & {
     hours_json?: HoursJson | null;
     services?: string[] | null;
@@ -163,7 +170,7 @@ export default async function ListingPage({ params }: Props) {
   // TDL #1393 (K438 Rule 3): review bodies are testimonials. On a health directory they show only where
   // public.health_lp_rules.review_bodies allows it (default off) — never because of the paid tier alone. Fails closed.
   const reviewBodiesOn =
-    can(tier, "reviews_display") && !!placeId && (await readHealthLpRule(listing.slug)).review_bodies === true;
+    can(tier, "reviews_display") && !!placeId && (await healthLpRule(listing.slug)).review_bodies === true;
 
   const specialtyLabel = listing.listing_type
     ? verticalConfig.categoryLabels.find((c) => c.slug === listing.listing_type)?.label
@@ -394,7 +401,6 @@ export default async function ListingPage({ params }: Props) {
               <div className="mt-8 border-t pt-6">
                 <h3 className="font-semibold mb-3">Customer Reviews</h3>
                 <ReviewShowcase
-                  failOnReadError
                   googlePlaceId={placeId}
                   subscriptionTier={tier}
                   fallbackRating={listing.google_rating}

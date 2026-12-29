@@ -98,21 +98,11 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 ```
 
-### Public listing page: on-demand ISR (exempt from the rule above)
+### Public listing page: dynamic
 
-`app/directory/[slug]/page.tsx` is `force-static` with `revalidate = 3600`, `dynamicParams = true`
-and an empty `generateStaticParams`. Claim, owner, admin, auth and API routes stay dynamic.
-
-1. **Never read `cookies()`, `headers()` or `searchParams` there.** The HTML is shared by everyone.
-2. **Every required DB read must throw on error** (`lib/listing-detail-reads.ts`, `failOnReadError`).
-   Only a clean query with no row may call `notFound()`; a cached 404 on a live listing is TDL #994.
-3. **Do not wrap those reads in `unstable_cache`.** Next 14 serves its stale entry during a page
-   regeneration, which doubles the stale window.
-4. **The window is one hour because some writers do not purge.** `claim/verify`, the photo routes and
-   the Stripe webhook change this page without calling `revalidatePath("/directory/<slug>")`. Add
-   those purges before raising it to 7 days.
-
-Check with `node tests/listing-isr.mjs` (offline production build against a stub database).
+`app/directory/[slug]/page.tsx` renders per request (`force-dynamic` + `fetchCache = "force-no-store"`).
+The one-hour listing ISR added on 2026-12-28 was reverted on 2026-12-29 because it raised ISR write
+cost under crawler traffic. Do not put ISR back on this route without a cost review.
 
 ## Key Files
 - `lib/vertical.config.ts` — central config (branding, tablePrefix=physician_, specialties, FAQs,
