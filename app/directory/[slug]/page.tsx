@@ -154,6 +154,11 @@ export default async function ListingPage({ params }: Props) {
 
 
   const tier = (listing.tier as string | null) ?? (listing.subscription_tier as string | null) ?? 'seed';
+  // Respect payment holds and use the paid subscription when the public tier lags.
+  const publicTier = tier === "payment_error_review" || listing.subscription_tier === "payment_error_review"
+    ? "payment_error_review"
+    : listing.subscription_tier && listing.subscription_tier !== "free"
+      ? String(listing.subscription_tier) : tier;
   const tel = listing.phone?.replace(/[^\d+]/g, "");
   // Match TierBadge's Reviews verified predicate, including ownership.
   const reviewsVerified = listing.claimed && Number(listing.google_rating) > 0;
@@ -170,7 +175,7 @@ export default async function ListingPage({ params }: Props) {
   // TDL #1393 (K438 Rule 3): review bodies are testimonials. On a health directory they show only where
   // public.health_lp_rules.review_bodies allows it (default off) — never because of the paid tier alone. Fails closed.
   const reviewBodiesOn =
-    can(tier, "reviews_display") && !!placeId && (await healthLpRule(listing.slug)).review_bodies === true;
+    can(publicTier, "reviews_display") && !!placeId && (await healthLpRule(listing.slug)).review_bodies === true;
 
   const specialtyLabel = listing.listing_type
     ? verticalConfig.categoryLabels.find((c) => c.slug === listing.listing_type)?.label
@@ -305,7 +310,7 @@ export default async function ListingPage({ params }: Props) {
         <div className={`grid grid-cols-1 gap-8 ${listing.claimed ? "md:grid-cols-3" : "lg:grid-cols-3"}`}>
           {/* Main content */}
           <div className={listing.claimed ? "md:col-span-2" : "lg:col-span-2"}>
-            {can(tier, 'featured') && (
+            {can(publicTier, 'featured') && (
               <div className="mb-3 inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm" aria-label="Featured listing">
                 <span aria-hidden="true">★</span>
                 <span>FEATURED</span>
@@ -336,7 +341,7 @@ export default async function ListingPage({ params }: Props) {
               {Number(listing.google_rating) > 0 && Number(listing.google_review_count) > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-gray-800">
                   <span aria-hidden="true" className="text-amber-600">★</span>
-                  <span>{Number(listing.google_rating).toFixed(1)} ({listing.google_review_count} reviews)</span>
+                  <span>{Number(listing.google_rating).toFixed(1)} ({listing.google_review_count} {Number(listing.google_review_count) === 1 ? 'review' : 'reviews'})</span>
                 </span>
               )}
             </div>
@@ -402,7 +407,7 @@ export default async function ListingPage({ params }: Props) {
                 <h3 className="font-semibold mb-3">Customer Reviews</h3>
                 <ReviewShowcase
                   googlePlaceId={placeId}
-                  subscriptionTier={tier}
+                  subscriptionTier={publicTier}
                   fallbackRating={listing.google_rating}
                   fallbackCount={listing.google_review_count}
                 />

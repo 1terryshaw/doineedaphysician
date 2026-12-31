@@ -100,6 +100,13 @@ export function can(
   capability: Capability
 ): boolean {
   if (!tier) return false;
+  // Match the owner's paid public features without opening unrelated capabilities.
+  // Keep this directory's own restrictions (including neutral placement on health sites).
+  if (tier === "sales_team" || tier === "agentic" || tier === "leads_plus") {
+    if (capability === "reviews_display" || capability === "featured") {
+      return TIER_CAPABILITIES.reviews_plus[capability] === true;
+    }
+  }
   const resolved = TIER_ALIASES[tier] || tier;
   const caps = TIER_CAPABILITIES[resolved as TierSlug];
   if (!caps) return false;
