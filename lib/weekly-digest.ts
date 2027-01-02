@@ -56,10 +56,19 @@ type PausedRow = { stripe_subscription_id: string; listing_slug: string };
 
 /** Order both columns so a pause beyond the API row cap is still respected. */
 function loadPaused(db: SupabaseClient, listingTable: string): Promise<PausedRow[]> {
-  return fetchAll<PausedRow>((from, to) =>
-    db.from(PAUSED_VIEW).select("stripe_subscription_id, listing_slug").eq("listings_table", listingTable)
-      .order("stripe_subscription_id").order("listing_slug").range(from, to),
-  );
+  return fetchAll<PausedRow>(async (from, to) => {
+    const page = await db.from(PAUSED_VIEW).select("stripe_subscription_id, listing_slug").eq("listings_table", listingTable)
+      .order("stripe_subscription_id").order("listing_slug").range(from, to);
+    if (page.error) return page;
+    if (!Array.isArray(page.data)) throw new Error("Expected a billing pause array");
+    for (const row of page.data) {
+      if (typeof row?.stripe_subscription_id !== "string" || !row.stripe_subscription_id.trim()
+        || typeof row.listing_slug !== "string" || !row.listing_slug.trim()) {
+        throw new Error("Invalid billing pause row");
+      }
+    }
+    return page;
+  });
 }
 
 /** A listing's own subscription decides. Only a listing with none (a manual grant that rides on another listing's

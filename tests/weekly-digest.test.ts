@@ -291,15 +291,42 @@ test("route: migration not applied gives 503 and no call to Resend", async () =>
   assert.deepEqual(r.calls.map((c) => c.url.pathname), [`/rest/v1/${GUARD_TABLE}`]);
 });
 
-test("route: full run reserves first, then sends with the idempotency key, then records the message id", async () => {
+function runEligibleRoute(pausePage: (offset: number) => unknown) {
   const row = { id: "g1", status: "reserved", attempts: 1 };
-  const r = await callRoute((c) => {
+  return callRoute((c) => {
     if (c.url.pathname.endsWith("health_lp_listing_eligible")) return { body: { eligible: true } };
     if (c.url.host === "api.resend.com") return { body: { id: "re_live" } };
     if (c.url.pathname.endsWith(GUARD_TABLE)) return { body: c.method === "GET" ? [] : [row] };
-    if (c.url.pathname.endsWith(PAUSED_VIEW)) return { body: [] };
+    if (c.url.pathname.endsWith(PAUSED_VIEW)) return { body: pausePage(Number(c.url.searchParams.get("offset"))) };
     return { body: c.url.pathname.endsWith(LISTINGS) ? [listing()] : [lead(), lead()] };
   });
+}
+
+for (const offset of [0, 1000]) {
+  for (const body of [null, [{}]]) {
+    const problem = body === null ? "null data" : "row missing both keys";
+    test(`route: ${problem} at pause offset ${offset} stops before reservation and send`, async () => {
+      const offsets: number[] = [];
+      const r = await runEligibleRoute((from) => {
+        offsets.push(from);
+        if (offset === 1000 && offsets.length === 1) {
+          return Array.from({ length: 1000 }, (_, i) => ({ stripe_subscription_id: "a" + i, listing_slug: "other" }));
+        }
+        return body;
+      });
+      assert.deepEqual(offsets, offset ? [0, 1000] : [0]);
+      const reservations = r.calls.filter(c => c.method === "POST" && c.url.pathname.endsWith(GUARD_TABLE));
+      const emails = r.calls.filter(c => c.url.host === "api.resend.com");
+      assert.deepEqual(
+        [r.status, r.json.pause_check, r.json.success, r.json.emails_sent, reservations.length, emails.length],
+        [503, "unavailable", false, 0, 0, 0],
+      );
+    });
+  }
+}
+
+test("route: full run reserves first, then sends with the idempotency key, then records the message id", async () => {
+  const r = await runEligibleRoute(() => []);
   assert.deepEqual([r.status, r.json.success, r.json.emails_sent], [200, true, 1]);
   const order = r.calls.map((c) => `${c.method} ${c.url.pathname.split("/").pop()}`);
   assert.deepEqual(order, [`GET ${GUARD_TABLE}`, `GET ${LISTINGS}`, `GET ${PAUSED_VIEW}`, "POST health_lp_listing_eligible", `GET ${LEADS}`, `POST ${GUARD_TABLE}`, "POST emails", `PATCH ${GUARD_TABLE}`]);
