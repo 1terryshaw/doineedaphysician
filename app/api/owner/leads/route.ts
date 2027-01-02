@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getActiveOwnerAuth } from "@/lib/auth";
 import { supabaseAdmin, LISTINGS_TABLE } from "@/lib/supabase";
-import verticalConfig from "@/lib/vertical.config";
+import { healthLpRule, leadFormOn } from "@/lib/health-leads-plus";
+import { loadOwnerLeads } from "@/lib/owner-leads";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export async function GET() {
   // Verify token against listing
   const { data: listing, error: listingErr } = await supabaseAdmin
     .from(LISTINGS_TABLE)
-    .select("id, slug, owner_auth_token")
+    .select("id, slug, owner_auth_token, claimed, owner_email, leads_plus_enabled")
     .eq("slug", auth.slug)
     .eq("owner_auth_token", auth.token)
     .single();
@@ -26,21 +27,13 @@ export async function GET() {
     return NextResponse.json({ error: "Not authorized" }, { status: 401 });
   }
 
-  const listingId = `${verticalConfig.tablePrefix}listings:${listing.id}`;
-
-  const { data: leads, error: leadsErr } = await supabaseAdmin
-    .from("leads_forwarded")
-    .select(
-      "id, visitor_name, visitor_email, visitor_phone, message, service_needed, urgency, delivery_status, created_at"
-    )
-    .eq("listing_id", listingId)
-    .order("created_at", { ascending: false })
-    .limit(10);
-
-  if (leadsErr) {
-    console.error("Failed to fetch leads:", leadsErr.message);
+  try {
+    const rule = await healthLpRule(listing.slug);
+    if (!leadFormOn(listing, rule)) return NextResponse.json({ leads: [] });
+    const leads = await loadOwnerLeads(supabaseAdmin, listing.slug);
+    return NextResponse.json({ leads });
+  } catch (e) {
+    console.error("Failed to fetch leads:", (e as Error).message);
     return NextResponse.json({ leads: [] });
   }
-
-  return NextResponse.json({ leads: leads || [] });
 }
